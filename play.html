@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>播放列表</title>
+    <meta property="og:title" content="英语书架-播放列表">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- 引入样式文件 -->
+    <link
+            rel="stylesheet"
+            href="https://fastly.jsdelivr.net/npm/vant@4/lib/index.css"
+    />
+
+    <!-- 引入 Vue 和 Vant 的 JS 文件 -->
+    <script src="https://fastly.jsdelivr.net/npm/vue@3"></script>
+    <script src="https://fastly.jsdelivr.net/npm/vant@4/lib/vant.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios@1.6.7/dist/axios.min.js"></script>
+    <style>
+        body{
+            background-color: rgba(83, 82, 82, 0.05);
+        }
+    </style>
+</head>
+<body>
+<div id="app" style="margin-top: 10px;">
+
+
+    <div>
+        <van-nav-bar
+                :title="name"
+                left-text="返回"
+                left-arrow
+                @click-left="goback"
+        />
+    </div>
+
+    <van-cell-group inset>
+
+        <div style="text-align: center">正在播放：{{nowName}}
+
+        </div>
+
+        <div style="text-align: center">
+            <span style="color: #727373;font-size: 0.7em" v-if="countdown">{{minutes}}分{{seconds}}秒后停止</span>
+
+        </div>
+
+        <div style="text-align: center">
+            <audio ref="audio" controls  @play="startCountdown"  :src="audioUrl" :loop="isLoop"></audio>
+            </div>
+
+
+       <!-- <van-cell center title="循环播放">
+            <template #right-icon>
+                <van-switch v-model="isLoop" />
+            </template>
+
+        </van-cell>-->
+
+
+        <van-cell center title="定时关闭（分钟）">
+            <template #right-icon>
+                <van-switch  v-model="countdown" />
+            </template>
+                <van-stepper v-if="countdown" v-model="countdownValue" @change="changeCountdown" ></van-stepper>
+
+        </van-cell>
+
+
+
+
+
+    </van-cell-group>
+
+
+
+
+
+    <van-list style="margin-top: 10px">
+        <van-cell v-for="item in list" :key="item">
+
+
+
+            <template #title>
+                <span class="custom-title">{{item.name}}</span>
+
+            </template>
+
+            <template #right-icon>
+                <van-button icon="pause-circle-o" @click="toggleLoop(item.name)"  size="mini">播放</van-button>
+<!--                <van-button @click="toggleStop(item.name)"  size="mini">暂停</van-button>-->
+            </template>
+
+
+
+
+        </van-cell>
+    </van-list>
+
+
+
+<!--    <div><audio ref="1Greeting1" controls   src="mp3/1Gteetings.mp3" :loop="isLoop"></audio></div>-->
+
+
+</div>
+
+<script>
+    const { createApp, ref } = Vue
+
+   const  app = createApp({
+        setup() {
+            const message = ref('Hello vue!')
+            return {
+                message
+            }
+        },
+       data() {
+           return {
+               audioUrl:'',
+               list:[
+               ],
+               isLoop: true,
+               name:'',
+               nowName:'',
+               countdown:false,
+               timer:null,
+               countdownValue:15,
+               minutes: 15,
+               seconds: 0,
+           }
+       },
+       created() {
+           const urlParams = new URLSearchParams(window.location.search);
+           const name = urlParams.get('name');
+            this.name = name
+            let _this = this
+            axios({method:'GET',url:name+'/data.json'})
+                .then(function (response) {
+                    // handle success
+                    _this.list=response.data
+                })
+                .catch(function (error) {
+                    // handle error
+                    vant.showNotify({ type: 'danger', message: '请求失败，请重试' });
+
+                    console.log(error);
+                })
+                .finally(function () {
+                    // always executed
+                });
+       },
+
+        methods: {
+            goback(){
+                history.back()
+            },
+            toggleLoop(name) {
+                this.nowName = name
+                this.audioUrl = this.name+'/mp3/'+name+'.mp3'
+                let _this=this
+                setTimeout(function () {
+                    _this.$refs.audio.play();
+                }, 500);
+
+            }
+            ,toggleStop(name){
+                this.$refs.audio.pause();
+            },
+            changeCountdown(){
+                this.$refs.audio.pause();
+                this.minutes = this.countdownValue
+                this.seconds = 0
+                clearInterval(this.timer);
+            },
+            startCountdown() {
+
+                this.timer = setInterval(() => {
+
+                    if (this.seconds === 0) {
+
+                        this.minutes--;
+
+                        this.seconds = 59;
+
+                    } else {
+
+                        this.seconds--;
+
+                    }
+
+
+
+                    if (this.minutes === 0 && this.seconds === 0) {
+
+                        clearInterval(this.timer);
+
+                        // 倒计时结束后的操作
+                        this.$refs.audio.pause();
+                        console.log('倒计时结束！');
+
+                    }
+
+                }, 1000);
+
+            }
+        },
+
+
+    }).use(vant).mount('#app')
+
+
+</script>
+</body>
+
+</html>

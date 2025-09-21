@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>英语磨耳朵书架</title>
+    <meta property="og:title" content="英语磨耳朵书架">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <!-- 引入样式文件 -->
+    <link
+            rel="stylesheet"
+            href="https://fastly.jsdelivr.net/npm/vant@4/lib/index.css"
+    />
+
+    <!-- 引入 Vue 和 Vant 的 JS 文件 -->
+    <script src="https://fastly.jsdelivr.net/npm/vue@3"></script>
+    <script src="https://fastly.jsdelivr.net/npm/vant@4/lib/vant.min.js"></script>
+    <style>
+        body{
+            background-color: rgba(83, 82, 82, 0.05);
+        }
+
+        .text-ellipsis {
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            font-size: 0.7rem;
+        }
+
+        .my-swipe .van-swipe-item {
+            color: #fff;
+            font-size: 20px;
+            line-height: 0px;
+            text-align: center;
+            background-color: #39a9ed;
+        }
+    </style>
+</head>
+<body>
+<div id="app">
+    <div>
+        <van-nav-bar title="英语书架" />
+    </div>
+
+    <van-swipe class="my-swipe" :autoplay="3000" indicator-color="white">
+        <van-swipe-item>
+            <van-image fit="cover" src="./images/swipe1.png" />
+        </van-swipe-item>
+
+    </van-swipe>
+
+
+    <div>
+        <van-notice-bar
+                speed="30"
+                left-icon="volume-o"
+                text="书山有路勤为径，学海无涯苦作舟。唯有勤加勉，方能得之。"
+        />
+
+    </div>
+
+
+
+    <van-grid :gutter="10">
+        <van-grid-item v-for="item in articleList" @click="openDetail(item.name)" >
+
+<!--            <van-image v-if="item.img"-->
+<!--                    :src="item.img"-->
+<!--            />-->
+<!--            <van-image v-if="!item.img|item.img==''||item.img==null|| item.img==undefined"-->
+<!--                    src="./images/logo.webp"-->
+<!--            />-->
+            <van-image
+                       :src="item.img"
+            />
+
+            <div  style="text-align: center;width: 20vw;font-size: xx-small">
+                <van-text-ellipsis :content="item.name" />
+                {{item.name}} </div>
+        </van-grid-item>
+    </van-grid>
+
+
+
+
+</div>
+
+<script>
+    const { createApp, ref } = Vue
+
+   const  app = createApp({
+        setup() {
+            const message = ref('Hello vue!')
+            return {
+                message
+            }
+        },
+       data() {
+           return {
+               audioUrl:'',
+               articleList:[
+                      {name:'儿童情景对话',img:'./images/logo.webp'}
+                   ,  {name:'儿童日常生活对话',img:'./images/logo.webp'}
+                   ,  {name:'儿童英语单词大书',img:'./images/logo.webp'}
+                   ,  {name:'二上英课本',img:'./images/ershang.jpg'}
+               ],
+
+
+           }
+       },
+        methods: {
+            openDetail(name){
+                window.location.href = 'play.html?name='+name
+            },
+
+        },
+
+
+    }).use(vant).mount('#app')
+
+
+</script>
+</body>
+
+</html>
